@@ -1,0 +1,28 @@
+// 새 전처리(노이즈 줄이기·행 고르기·정규화)와 이상치(MAD·이웃)·결측(앞/뒤 값) 시험: node tests/ml-more.test.mjs
+import * as ML from '../pico-public/js/ml-core.js';
+const R = []; const ok = (n, c, x = '') => { R.push(!!c); console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== '' ? '  (' + JSON.stringify(x).slice(0, 200) + ')' : '')); };
+const ds = ML.toDataset(['t', 'temp', 'label'], [[1, 20, 'a'], [2, 21, 'a'], [3, 99, 'b'], [4, 22, 'b'], [5, null, 'a'], [6, 23, 'b'], [7, 24, 'a'], [8, 23.5, 'b']].map(r => r.map(v => v === null ? '' : String(v))), 'x');
+ok('읽기: 결측 1개', ML.missingSummary(ds).total === 1);
+const sm = ML.smoothCol(ds, 1, 3, 'median');
+ok('이동 중앙값 새 열 temp_중앙3, 튀는 99를 지움', sm.cols.at(-1).name === 'temp_중앙3' && sm.rows[2][3] < 30 && sm.cols.length === 4, sm.rows.map(r => r[3]));
+const sa = ML.smoothCol(ds, 1, 3, 'mean', true);
+ok('이동 평균 원래 열 바꾸기(결측 자리도 이웃 평균)', sa.cols.length === 3 && sa.rows[4][1] === 22.5, sa.rows.map(r => r[1]));
+ok('원본은 그대로', ds.rows[2][1] === 99);
+ok('행 고르기: temp > 22 → 4행', ML.filterRows(ds, 1, 'gt', '22').rows.length === 4);
+ok('행 고르기: 사이 21~23 → 3행', ML.filterRows(ds, 1, 'between', '21', '23').rows.length === 3, ML.filterRows(ds, 1, 'between', '21', '23').rows.map(r => r[1]));
+ok('행 고르기: label = b', ML.filterRows(ds, 2, 'eq', 'b').rows.length === 4);
+ok('행 고르기: 처음 3행 빼기', ML.filterRows(ds, 0, 'skip', '3').rows[0][0] === 4);
+let thrown = false; try { ML.filterRows(ds, 1, 'gt', 'abc'); } catch { thrown = true; } ok('숫자 열에 글자 조건은 오류', thrown);
+const sc = ML.scaleCols(ds, [1], 'minmax');
+ok('0~1 정규화 새 열', sc.cols.at(-1).name === 'temp_정규' && sc.rows[0][3] === 0 && sc.rows[2][3] === 1 && sc.rows[4][3] === null);
+const z = ML.scaleCols(ds, [1], 'z', true), zs = z.rows.map(r => r[1]).filter(v => v !== null);
+ok('표준화: 평균 0', Math.abs(zs.reduce((a, b) => a + b, 0) / zs.length) < 1e-6);
+ok('이상치 MAD: 99만', JSON.stringify(ML.outlierRows(ds, 1, { method: 'mad' }).rows) === '[2]', ML.outlierRows(ds, 1, { method: 'mad' }));
+ok('이상치 이웃(센서 튐): 99만', JSON.stringify(ML.outlierRows(ds, 1, { method: 'roll' }).rows) === '[2]', ML.outlierRows(ds, 1, { method: 'roll' }));
+const fx = ML.fixOutliers(ds, 1, 'clip', { method: 'roll' });
+ok('이웃 방식 자르기: 99 → 이웃 중앙값', fx.rows[2][1] > 20 && fx.rows[2][1] < 23, fx.rows[2][1]);
+ok('결측 앞 값으로', ML.fillMissing(ds, 1, 'ffill').rows[4][1] === 22);
+ok('결측 뒤 값으로', ML.fillMissing(ds, 1, 'bfill').rows[4][1] === 23);
+const flat = ML.toDataset(['v'], [[5], [5], [5], [50], [5], [5], [5]].map(r => r.map(String)), 'f');
+ok('흔들림 없는 신호의 튀는 값도 이웃 방식이 찾음', JSON.stringify(ML.outlierRows(flat, 0, { method: 'roll' }).rows) === '[3]');
+const n = R.filter(Boolean).length; console.log(`\n${n}/${R.length} 통과`); process.exit(n === R.length ? 0 : 1);

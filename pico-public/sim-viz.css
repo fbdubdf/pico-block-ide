@@ -1,0 +1,116 @@
+/* 출력·표시 부품 그림 (sim-viz.js) — 실시간 하드웨어 칸, 회로 모듈, 작업대 창에서 함께 쓴다 */
+.sv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:30px}
+.sv-note{flex:1 0 100%;font-size:12px;color:#8a5a14;min-height:0}
+.sv-note:empty{display:none}
+.sv-ghost{opacity:.45;filter:grayscale(.7)}
+/* LED */
+.sv-led{width:24px;height:24px;border-radius:50%;background:#6a2d2d;border:2px solid #3b1616;transition:background .08s,box-shadow .08s;display:inline-block}
+.sv.on .sv-led{background:#ff5a4a;border-color:#ffb4a8;box-shadow:0 0 calc(22px*var(--b,1)) calc(7px*var(--b,1)) rgba(255,80,60,.75);opacity:calc(.45 + .55*var(--b,1))}
+/* 신호등 */
+.sv-tl{display:inline-flex;flex-direction:column;gap:3px;padding:4px 5px;background:#222;border-radius:7px}
+.sv-tl i{width:14px;height:14px;border-radius:50%;background:#444;display:block}
+.sv-tl .r.on{background:#ff3b30;box-shadow:0 0 12px 3px rgba(255,59,48,.8)}.sv-tl .y.on{background:#ffcc00;box-shadow:0 0 12px 3px rgba(255,204,0,.8)}.sv-tl .g.on{background:#34c759;box-shadow:0 0 12px 3px rgba(52,199,89,.8)}
+/* 부저 */
+.sv-spk{position:relative;display:inline-flex;align-items:center;width:44px;height:30px;color:#555}
+.sv-spk .material-symbols-rounded{font-size:26px}
+.sv-spk b{position:absolute;left:24px;top:5px;width:12px;height:20px;border:2px solid transparent;border-right-color:#e8590c;border-radius:50%;opacity:0}
+.sv.sing .sv-spk{color:#e8590c}
+.sv.sing .sv-spk b{animation:sv-wave .7s ease-out infinite}.sv.sing .sv-spk b:nth-of-type(2){animation-delay:.2s}.sv.sing .sv-spk b:nth-of-type(3){animation-delay:.4s}
+.sv.sing.muted .sv-spk{color:#999}.sv.sing.muted .sv-spk b{border-right-color:#999}
+.sv-hz{font-size:12.5px;font-weight:700;color:#5a4630}
+@keyframes sv-wave{0%{opacity:.9;transform:scale(.6) translateX(0)}100%{opacity:0;transform:scale(1.5) translateX(8px)}}
+/* 릴레이 */
+.sv-relay{position:relative;display:inline-block;width:46px;height:26px;background:#2e5aa8;border-radius:5px}
+.sv-relay .coil{position:absolute;left:5px;top:6px;width:11px;height:14px;border-radius:3px;background:#555;transition:background .08s,box-shadow .08s}
+.sv-relay .arm{position:absolute;left:22px;top:12px;width:20px;height:3px;background:#ddd;border-radius:2px;transform-origin:2px 50%;transform:rotate(-24deg);transition:transform .08s}
+.sv.on .sv-relay .coil{background:#ffd54a;box-shadow:0 0 8px 2px rgba(255,213,74,.9)}.sv.on .sv-relay .arm{transform:rotate(0)}
+.sv-load{display:inline-flex;align-items:center;gap:5px;color:#777;font-size:12px}
+.sv-load::after{content:attr(data-t);font-weight:700}
+.sv-load .material-symbols-rounded{font-size:26px}
+.sv.on .sv-load{color:#0d8a57}.sv.on:not(.lamp) .sv-load .material-symbols-rounded{animation:sv-spin .5s linear infinite}.sv.on.lamp .sv-load{color:#f5a800;text-shadow:0 0 10px rgba(245,168,0,.8)}
+@keyframes sv-spin{to{transform:rotate(360deg)}}
+/* 서보 */
+.sv-servo{position:relative;display:inline-block;width:84px;height:44px;overflow:hidden}
+.sv-servo::before{content:"";position:absolute;left:2px;top:2px;width:80px;height:80px;border:2px dashed #cdbba0;border-radius:50%}
+.sv-servo .horn{position:absolute;left:39px;top:6px;width:6px;height:38px;border-radius:3px;background:#f2a600;transform-origin:50% 38px;transform:rotate(calc(var(--a,90deg) - 90deg));transition:transform .25s ease-out}
+.sv-servo .hub{position:absolute;left:35px;top:36px;width:14px;height:14px;border-radius:50%;background:#333}
+.sv.idle .horn{opacity:.4}
+/* 스텝 모터 */
+.sv-step{position:relative;display:inline-block;width:40px;height:40px;border-radius:50%;background:#e6eef9;border:3px solid #2e5aa8}
+.sv-step .rotor{position:absolute;inset:4px;border-radius:50%;background:conic-gradient(#8aa7d6 0 25%,#d6e2f5 0 50%,#8aa7d6 0 75%,#d6e2f5 0);transform:rotate(var(--r,0deg))}
+.sv-step .mark{position:absolute;left:17px;top:3px;width:4px;height:15px;border-radius:2px;background:#d9480f;transform-origin:50% 14px;transform:rotate(var(--r,0deg))}
+.sv-coils{display:inline-flex;gap:4px}.sv-coils i{width:10px;height:10px;border-radius:50%;background:#bbb}.sv-coils i.on{background:#ff6b00;box-shadow:0 0 7px 2px rgba(255,107,0,.8)}
+/* 네오픽셀 */
+.sv-np{display:inline-flex;flex-wrap:wrap;gap:5px;padding:6px 8px;background:#1d1d1d;border-radius:8px;max-width:100%}
+.sv-np i{width:15px;height:15px;border-radius:50%;background:#3a3a3a;display:block}
+/* OLED·도트·LCD */
+.sv-oled{width:100%;max-width:300px;height:auto;aspect-ratio:2/1;border-radius:6px;border:3px solid #202733;background:#02060b;display:block;image-rendering:pixelated}
+.sv-dots{width:100%;max-width:140px;height:auto;aspect-ratio:auto;border-radius:6px;border:3px solid #2a1414;background:#1b0b0b;display:block}
+.sv.blank .sv-oled,.sv.blank .sv-dots{opacity:.55}
+.sv-lcd{display:inline-flex;flex-direction:column;gap:2px;padding:7px 8px;background:#7fae3a;border:3px solid #384b17;border-radius:6px;font:700 15px/1.15 ui-monospace,Menlo,Consolas,monospace;color:#10230a;max-width:100%}
+.sv-lcd.dark{background:#3f5a1d;color:#274015}.sv-lcd.off{background:#556b33;color:transparent}
+.sv-lcd .row{display:flex}.sv-lcd i{font-style:normal;display:inline-block;width:.78em;text-align:center;background:rgba(16,35,10,.07);margin:0 .5px;border-radius:1px}
+.sv-lcd i.cur{box-shadow:inset 0 -3px 0 #10230a}
+/* 회로 그림 안(작은 크기) */
+.mod .sv{gap:5px;min-height:0;margin-top:3px;justify-content:center}
+.mod .sv-oled,.mod .sv-dots{max-width:104px}.mod .sv-lcd{font-size:9px;padding:3px 4px}
+.mod .sv-load{display:none}.mod .sv-hz{font-size:10px}.mod .sv-note{font-size:9px;flex:0 0 auto}
+.mod .sv-np i{width:9px;height:9px}.mod .sv-np{padding:3px 4px;gap:3px}
+.mod .sv-servo{transform:scale(.7);transform-origin:center top;margin-bottom:-12px}
+/* 실시간 하드웨어 칸 */
+.hw-row .hw-viz{grid-column:1/-1;padding:6px 2px 2px}
+.hw-live-head{flex-wrap:wrap}
+.hw-live-head .hw-sim-bar{flex:1 0 100%;margin-top:6px}
+.hw-sim-bar{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hw-sim-bar button{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px;border-radius:14px;border:1px solid #d9c9b0;background:#fff;color:#4a3a22;font:700 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.hw-sim-bar button .material-symbols-rounded{font-size:17px}
+.hw-sim-bar [data-sim-act="stop"]{background:#e03131;border-color:#c92a2a;color:#fff}
+.hw-sim-bar [data-sim-act="run"]{background:#12a66a;border-color:#0d8a57;color:#fff}
+.hw-sim-bar button[hidden]{display:none}
+.hw-sim-bar [data-sim-act="mute"][aria-pressed="true"]{background:#eee;color:#666}
+body.board-connected .hw-sim-bar [data-sim-act="run"],body.board-connected .hw-sim-bar [data-sim-act="stop"]{display:none}
+.hw-sim-tip{font-size:12px;color:#7a6a52;padding:2px 2px 0}
+/* 작업대 창 안 실행 줄 */
+.wb-sim{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #eadfce;background:#fff8ec}
+.wb-sim .hw-sim-bar{margin-left:0}
+.wb-sim-state{font-size:12.5px;font-weight:700;color:#7a6a52}
+.wb-live{display:flex;flex-wrap:wrap;gap:10px 18px;padding:8px 14px;border-bottom:1px solid #eadfce;background:#fffdf8;max-height:34vh;overflow:auto}
+.wb-live:empty{display:none}
+.wb-live .wl{display:flex;flex-direction:column;gap:3px;min-width:96px;max-width:310px}
+.wb-live .wl b{font-size:12px;color:#5a4630}
+@media (prefers-reduced-motion:reduce){.sv.sing .sv-spk b,.sv.on:not(.lamp) .sv-load .material-symbols-rounded,.sv-servo .horn{animation:none!important;transition:none!important}}
+/* 작업대 브레드보드 그림 속 움직임 (workbench-live.js) */
+.bbv{pointer-events:none}.bbv *{pointer-events:none}
+.bbv-cv{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:contain}
+.bbv .wv{opacity:0;transform-box:fill-box;transform-origin:center}
+.bbv.sing .wv{animation:bbv-wave .8s ease-out infinite}.bbv.sing .w2{animation-delay:.25s}.bbv.sing .w3{animation-delay:.5s}
+.bbv.sing.muted .wv{stroke:#999}
+@keyframes bbv-wave{0%{opacity:.95;transform:scale(.7)}100%{opacity:0;transform:scale(1.25)}}
+.bbv .spin{transform-box:view-box}.bbv .spin.on{animation:bbv-spin .5s linear infinite}
+@keyframes bbv-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bbv.sing .wv{animation:none;opacity:.7}.bbv .spin.on{animation-duration:1.4s}}
+/* 입력 부품: 회로 그림에서 바로 누르고 움직인다 */
+.mod-body{position:relative}
+.mod-press{position:absolute;inset:0;z-index:2;margin:0;padding:0;background:transparent;border:0;border-radius:8px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.mod-press:hover{box-shadow:0 0 0 2px #ffc56b}
+.mod-press:focus-visible{outline:3px solid #ffc56b;outline-offset:2px}
+.mod-pressable .mod-ic{border-radius:50%;background:#e8590c;color:#fff;box-shadow:0 3px 0 #7a2b05;transition:transform .05s,box-shadow .05s}
+.mod-press.pressed~.mod-ic{transform:translateY(3px);background:#ff922b;box-shadow:0 0 0 #7a2b05,0 0 12px 4px rgba(255,197,107,.9)}
+.mod-ctl{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.mod-ctl:empty{display:none}
+.mod-ctl label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:#fff;white-space:nowrap}
+.mod-ctl input[type=range]{width:100%;min-width:0;height:16px;margin:0;accent-color:#ffc56b;cursor:pointer;touch-action:none}
+.mod-ctl .hw-press{font-size:10px;padding:2px 6px;min-height:0}
+.mod-hint{font-size:9.5px;font-weight:700;color:#ffe082;white-space:nowrap}
+.mod-press.pressed~.mod-ctl .mod-hint{visibility:hidden}
+.hw-press-tip{font-size:12px;color:#7a6a52}
+/* 큰 화면에서는 회로 그림에서 조작하므로 아래 칸에는 값만 둔다. 휴대폰은 그림이 작아 아래 칸 슬라이더를 남긴다 */
+@media(min-width:761px){.hw-row .hw-ctl{display:none}}
+/* 작업대 그림 */
+.wb-sim-press,.wb-sim-dial{cursor:pointer}
+.wb-sim-press:hover,.wb-sim-dial:hover{filter:drop-shadow(0 0 4px #f28320)}
+.wb-sim-press.wb-pressed{filter:drop-shadow(0 0 7px #ff922b) brightness(1.15)}
+.wb-part-pop{position:fixed;z-index:12600;display:flex;flex-direction:column;gap:6px;width:220px;padding:10px 12px;background:#fff;border:1px solid #d9c9b0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:13px;color:#2d3748}
+.wb-part-pop b{font-size:13px}
+.wb-part-pop label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;white-space:nowrap}
+.wb-part-pop input[type=range]{width:100%;min-width:0;accent-color:#d95f00}
